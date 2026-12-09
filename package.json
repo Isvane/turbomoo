@@ -1,0 +1,6 @@
+{
+  "dependencies": {
+    "fastify": "^5.12.8"
+  },
+  "type": "module"
+}
