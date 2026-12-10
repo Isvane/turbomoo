@@ -1,11 +1,13 @@
 import Fastify from 'fastify'
 import dbConnector from './plugins/db.js'
+import { animalSchema } from './models/animal.schema.js'
 
 const fastify = Fastify({
   logger: true
 })
 
 fastify.register(dbConnector)
+fastify.addSchema(animalSchema)
 
 fastify.get('/', async (request, reply) => {
   return { hello: 'mooo!' }
@@ -19,6 +21,25 @@ fastify.get('/health', async (request, reply) => {
     request.log.error(err, 'DB health check failed')
     return reply.code(503).send({ status: 'error' })
   }
+})
+
+fastify.post('/sell', {
+  schema: {
+    body: { $ref: 'animalSchema' },
+    response: { 201: { $ref: 'animalSchema' }}
+  }
+}, async (request, reply) => {
+  const { name, species, gender, age, price } = request.body
+  const id = crypto.randomUUID()
+
+  const result = await fastify.pg.query(
+    `INSERT INTO animals (id,name,species,gender,age,price)
+     VALUES ($1, $2, $3, $4, $5, $6)
+     RETURNING id, name, species, gender, age, price`,
+    [id, name, species, gender, age, price]
+  )
+
+  return reply.code(201).send(result.rows[0])
 })
 
 const start = async () => {
