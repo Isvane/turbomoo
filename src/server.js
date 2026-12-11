@@ -65,6 +65,23 @@ fastify.post('/buy/:id', {
   return reply.code(200).send(result.rows[0])
 })
 
+fastify.get('/list', {
+  schema: {
+    response: {
+      200: {
+        type: 'array',
+        items: { $ref: 'animalSchema' }
+      }
+    }
+  }
+}, async (request, reply) => {
+  const result = await fastify.pg.query(
+    `SELECT id, name, species, gender, age, price FROM animals`
+  )
+
+  return reply.code(200).send(result.rows)
+})
+
 const start = async () => {
   try {
     await fastify.listen({ port: 3000 })
