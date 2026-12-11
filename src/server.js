@@ -42,6 +42,29 @@ fastify.post('/sell', {
   return reply.code(201).send(result.rows[0])
 })
 
+fastify.post('/buy/:id', {
+  schema: {
+    params: {
+      type: 'object',
+      required: ['id'],
+      properties: {
+        id: { type: 'string', format: 'uuid' }
+      }
+    },
+    response: { 200: { $ref: 'animalSchema' }}
+  }
+}, async (request, reply) => {
+  const { id } = request.params
+  const result = await fastify.pg.query(
+    `DELETE FROM animals
+     WHERE id = $1
+     RETURNING id, name, species, gender, age, price`,
+    [id]
+  )
+
+  return reply.code(200).send(result.rows[0])
+})
+
 const start = async () => {
   try {
     await fastify.listen({ port: 3000 })
