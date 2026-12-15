@@ -67,6 +67,15 @@ fastify.post('/buy/:id', {
 
 fastify.get('/list', {
   schema: {
+    queryString: {
+      type: 'object',
+      properties: {
+        species: { type: 'string' },
+        gender: { type: 'string' },
+        age: { type: 'integer' },
+        maxPrice: { type: 'number' }
+      }
+    },
     response: {
       200: {
         type: 'array',
@@ -75,8 +84,38 @@ fastify.get('/list', {
     }
   }
 }, async (request, reply) => {
+  const { species, gender, age, maxPrice } = request.query
+
+  const conditions = []
+  const values = []
+
+  if (species) {
+    values.push(species)
+    conditions.push(`species = $${values.length}`)
+  }
+
+  if (gender) {
+    values.push(gender)
+    conditions.push(`gender = $${values.length}`)
+  }
+
+  if (age !== undefined) {
+    values.push(age)
+    conditions.push(`age $${values.length}`)
+  }
+
+  if (maxPrice !== undefined) {
+      values.push(maxPrice)
+      conditions.push(`price <= $${values.length}`)
+    }
+
+  const whereClause = conditions.length > 0
+    ? `WHERE ${conditions.join(' AND ')}`
+    : ''
+
   const result = await fastify.pg.query(
-    `SELECT id, name, species, gender, age, price FROM animals`
+    `SELECT id, name, species, gender, age, price FROM animals ${whereClause}`,
+    values
   )
 
   return reply.code(200).send(result.rows)
