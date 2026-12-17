@@ -1,4 +1,4 @@
-# herdify
+# turbomoo
 
 REST API built with Fastify and PostgreSQL for listing, buying, and selling farm animals.
 
